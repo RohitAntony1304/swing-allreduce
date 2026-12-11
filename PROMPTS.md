@@ -23,3 +23,6 @@ Write a correctness test that compares every algorithm in my library against MPI
 
 
 "Suggest three new extension ideas for Swing on a flat InfiniBand cluster that I can test in two weeks."
+
+
+"Push all the updated code and reports to git"
