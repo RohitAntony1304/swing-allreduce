@@ -1,0 +1,17 @@
+[18:27:07] machine: 2 socket(s) x 10 cores = 20 physical cores; load: 0.19 0.21 0.19
+mpicc -O3 -Wall -Wextra -std=c99 -o bench src/bench.c src/allreduce_algos.c
+[18:27:08] correctness test np=4
+IPL WARN> Wrong pinning option: core
+[18:27:08] correctness test np=7
+IPL WARN> Wrong pinning option: core
+[18:27:08] correctness test np=8
+IPL WARN> Wrong pinning option: core
+[18:27:08] correctness test np=20
+IPL WARN> Wrong pinning option: core
+[18:27:08] benchmark np=2 (map-by core)
+[18:27:27] benchmark np=4 (map-by core)
+[18:27:51] benchmark np=8 (map-by core)
+[18:28:26] benchmark np=16 (map-by core)
+[18:29:29] benchmark np=20 (map-by core)
+[18:30:42] placement experiment np=16: map-by socket (round-robin)
+[18:31:19] done. Copy /home/student4/IMT2024071/swing-project/results/cluster back to your laptop.

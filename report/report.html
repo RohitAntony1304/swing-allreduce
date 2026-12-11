@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Reproducing Swing Allreduce and Extending It with Copy-Free and Socket-Aware Collectives</title>
+<style>
+  /* IEEE conference layout: US letter, two columns, 10 pt Times */
+  @page { size: letter; margin: 0.7in 0.625in 0.75in 0.625in; }
+  body { font-family: "Times New Roman", Times, serif; font-size: 10pt; line-height: 1.17; color: #000; margin: 0; }
+  h1 { font-size: 22pt; font-weight: normal; text-align: center; line-height: 1.12; margin: 0 0 9px 0; }
+  .author { text-align: center; font-size: 11pt; margin-bottom: 1px; }
+  .aff { text-align: center; font-size: 10pt; margin-bottom: 1px; }
+  .mail { text-align: center; font-size: 9.5pt; font-family: "Courier New", monospace; margin-bottom: 12px; }
+  .cols { column-count: 2; column-gap: 0.24in; text-align: justify; hyphens: auto; }
+  .abstract { font-size: 9pt; font-weight: bold; margin: 0 0 7px 0; }
+  .abstract i { font-weight: bold; }
+  h2 { font-size: 10pt; font-weight: normal; font-variant: small-caps; text-align: center; margin: 7px 0 3px 0; break-after: avoid; letter-spacing: .2px; }
+  p { margin: 0 0 3px 0; text-indent: 1em; }
+  p.ni, .abstract { text-indent: 0; }
+  b.run { font-weight: bold; }
+  figure { margin: 4px 0 6px 0; break-inside: avoid; }
+  figure img { width: 100%; display: block; }
+  figcaption { font-size: 8pt; line-height: 1.15; margin-top: 2px; text-align: justify; }
+  .wide { column-span: all; margin: 6px 0 6px 0; }
+  .tcap { font-size: 8pt; font-variant: small-caps; text-align: center; line-height: 1.2; margin: 5px 0 2px 0; }
+  table { border-collapse: collapse; font-size: 8pt; width: 100%; margin: 0 0 6px 0; break-inside: avoid; }
+  thead tr { border-top: 1.2px solid #000; border-bottom: .7px solid #000; }
+  tbody tr:last-child { border-bottom: 1.2px solid #000; }
+  th, td { padding: 1px 3px; text-align: center; font-weight: normal; }
+  td:first-child, th:first-child { text-align: left; }
+  code { font-family: "Courier New", monospace; font-size: 9pt; }
+  .refs { font-size: 8pt; line-height: 1.18; text-align: left; }
+  .refs p { text-indent: -1.9em; padding-left: 1.9em; margin-bottom: 2px; }
+</style>
+</head>
+<body>
+
+<h1>Reproducing Swing Allreduce and Extending It<br>with Copy-Free and Socket-Aware Collectives</h1>
+<div class="author">Rohit Antony (IMT2024071)</div>
+<div class="aff">International Institute of Information Technology Bangalore, India</div>
+<div class="mail">rohit.antony@iiitb.ac.in</div>
+
+<div class="cols">
+
+<p class="abstract"><i>Abstract</i>—We reproduced Swing [1], an allreduce for torus networks, by implementing it
+and four baselines in C/MPI and building a link-level torus model. The model matched the paper's congestion
+deficiency within 1% and its small-message latency within 5%. On the course cluster, a two-socket Xeon server,
+Swing beat Rabenseifner's algorithm by 3–16% up to 2 MiB. Our model showed that Swing sends up to 3.6× more
+data across the inter-socket link, and placing ranks on alternating sockets slowed Swing 3.15× against 2.05× for
+Rabenseifner. As extensions, we derived the block layout the paper calls “logical remapping”, which removes all
+packing copies and made Swing 1.2–2.2× faster, and built a hierarchical, socket-aware Swing that was up to
+1.28× faster than flat Swing and up to 1.34× faster than Intel's <code>MPI_Allreduce</code>.</p>
+
+<h2>I. Introduction</h2>
+<p>Allreduce leaves every process with the sum of all processes' vectors and dominates communication in
+distributed deep learning. Picture 16 students in a circle who all need the total of everyone's numbers.
+Each can talk to one partner at a time, and a note to a distant student passes hand-to-hand, queueing when
+many notes need the same hands. Recursive doubling pairs partners 1, 2, 4 and 8 seats away and finishes in
+log<sub>2</sub>16 = 4 rounds. Swing [1] also takes 4 rounds but alternates direction: at step <i>s</i>, rank
+<i>r</i> talks to <i>r</i> ± ρ(<i>s</i>) mod <i>p</i> (+ for even <i>r</i>), with
+ρ(<i>s</i>) = (1 − (−2)<sup><i>s</i>+1</sup>)/3, giving distances 1, 1, 3, 5. Total distance falls from 15
+to 10 hops (Fig. 1), so the busiest links carry less traffic. The bandwidth-optimal variant (B) runs a
+reduce-scatter that halves the data each step, then an allgather.</p>
+
+<figure>
+<img src="../results/model/explainer.png">
+<figcaption>Fig. 1. Partners of node 0 on a 16-node ring. Swing reaches all nodes in the same 4 steps with
+10 hops in total instead of 15.</figcaption>
+</figure>
+
+<h2>II. Implementation and Experimental Design</h2>
+<p><b class="run">Library.</b> Our C/MPI library (about 550 lines) implements Swing latency-optimal (L) and
+bandwidth-optimal (B), a two-port Swing B that runs a plain and a mirrored collective on half the data each,
+ring, recursive doubling, and Rabenseifner's algorithm [2], [3]. One butterfly engine runs every algorithm
+given a peer function; non-power-of-two counts fold the extra ranks into the first ones. The paper's
+pseudocode (Listing 1 of [1]) is incorrect as printed: for <i>p</i> = 8 it sends 7 blocks at step 0 instead
+of 4. We derived the block sets as R(<i>x</i>,<i>s</i>) = R(<i>x</i>,<i>s</i>+1) ∪
+R(π(<i>x</i>,<i>s</i>),<i>s</i>+1), where π is the peer function, and verified them.</p>
+<p><b class="run">Correctness.</b> Every algorithm matched <code>MPI_Allreduce</code> exactly on integer-valued
+data of 1 to 100,003 elements, on 1–32 ranks on a laptop and 4–20 ranks on the cluster.</p>
+<p><b class="run">Torus model.</b> The paper used a packet-level simulator with up to 16,384 nodes [4], which we
+could not run. Our model counts the bytes on every directed torus link at every step with the paper's
+parameters (400 Gb/s; 100 ns per link plus 300 ns per router hop). A step takes
+α + hops × 0.4 µs + max link bytes / 400 Gb/s, with α = 0.5 µs the only fitted value.</p>
+<p><b class="run">Cluster.</b> We ran on one node with two Intel Xeon E5-2630 v4 processors (10 cores and 25 MB
+L3 each), Intel MPI 2018 and gcc 4.8.5. Ranks were pinned with <code>I_MPI_PIN_*</code> settings and
+placements confirmed with <code>I_MPI_DEBUG</code>. Each size ran for 0.2 s after a barrier per iteration;
+we report the median over iterations of the slowest rank's time.</p>
+
+<h2>III. Reproduction Results</h2>
+<div class="tcap">Table I<br>Torus model compared with the paper [1]</div>
+<table>
+<thead><tr><th>Quantity</th><th>Model</th><th>Paper</th></tr></thead>
+<tbody>
+<tr><td>Congestion deficiency, Swing B, 2D/3D/4D</td><td>1.199/1.037/1.008</td><td>1.19/1.03/1.008</td></tr>
+<tr><td>32 B latency, 64×64: Swing / rec. doubling</td><td>39.6 / 56.5 µs</td><td>40 / 57 µs</td></tr>
+<tr><td>32 B latency, 64×64: bucket / rings</td><td>227 µs / 7.4 ms</td><td>230 µs / 7 ms</td></tr>
+<tr><td>Bucket overtakes Swing (64×64)</td><td>128 MiB</td><td>128 MiB</td></tr>
+<tr><td>Peak gain over best other (64×64)</td><td>+70%</td><td>+120%</td></tr>
+</tbody>
+</table>
+<p>Table I and Fig. 2 repeat the experiments behind Figs. 6 and 10 of [1] on 1,024- and 4,096-node tori. As
+in the paper, Swing beats every other algorithm from 32 B to tens of MiB on all four shapes, and bucket
+overtakes it on the square torus at 128 MiB. Our peak gain is lower than the paper's because the model
+ignores packet-level effects such as head-of-line blocking, which penalize the more congested baselines.</p>
+
+<figure class="wide">
+<img src="../results/cluster/fig_cluster4.png">
+<figcaption>Fig. 3. Course cluster (2× Xeon E5-2630 v4, Intel MPI 2018). (a) Goodput, 16 ranks packed per
+socket. (b) Slowdown when ranks alternate sockets. (c) Copy-free vs. packing (dashed) Swing, 16 ranks split
+8 + 8. (d) Speed-up of hierarchical over flat copy-free Swing; dotted: Rabenseifner over flat Swing.</figcaption>
+</figure>
+
+<figure>
+<img src="../results/model/model_gain.png">
+<figcaption>Fig. 2. Model: Swing's goodput gain over the best other algorithm (recursive doubling, mirrored
+recursive doubling, Hamiltonian rings, bucket) on four torus shapes.</figcaption>
+</figure>
+
+<h2>IV. Cross-Socket Traffic on a Server</h2>
+<p>The cluster node is not a torus: its scarce link joins the two CPU sockets. With ranks split evenly,
+Rabenseifner's XOR pairing forms nested halves, so only its last, smallest step crosses sockets: 2<i>n</i>
+bytes for any <i>p</i>, where <i>n</i> is the vector size. Swing's partners cross in many steps:
+3<i>n</i> to 7.1<i>n</i> for 8–64 ranks. Exhaustive search for <i>p</i> = 8 and annealing up to
+<i>p</i> = 64 found no rank placement that reduces this.</p>
+<p>We tested the prediction with 16 ranks, packed on cores 0–15 (10 + 6 per socket) and then alternating
+between sockets (Table II). Swing slowed down more, as predicted. Packed, Swing B beat Rabenseifner by
+3–16% up to 2 MiB and tied above. <code>MPI_Allreduce</code> led up to 512 KiB; past 2 MiB our packing copies
+made the butterflies memory-bound and 3× slower than ring (Fig. 3a–b).</p>
+<div class="tcap">Table II<br>Socket traffic and measured slowdown, 16 ranks</div>
+<table>
+<thead><tr><th></th><th>Rabens. B</th><th>Swing B</th><th>Ring</th></tr></thead>
+<tbody>
+<tr><td>Traffic, packed / alternating</td><td>4.5<i>n</i> / 16<i>n</i></td><td>4.5<i>n</i> / 30<i>n</i></td><td>3.75<i>n</i> / 30<i>n</i></td></tr>
+<tr><td>Predicted increase</td><td>3.6×</td><td>6.7×</td><td>8.0×</td></tr>
+<tr><td>Measured slowdown, 64 KiB–1 MiB</td><td>2.05×</td><td>3.15×</td><td>3.12×</td></tr>
+<tr><td>Measured slowdown, ≥ 4 MiB</td><td>0.97×</td><td>1.06×</td><td>1.32×</td></tr>
+</tbody>
+</table>
+
+<h2>V. Extensions</h2>
+<p><b class="run">Copy-free Swing.</b> The paper states that blocks are “logically remapped” so that each
+message is contiguous, without saying how. We observed that the block sets nest like a binary tree:
+R(<i>x</i>,<i>s</i>) splits exactly into R(<i>x</i>,<i>s</i>+1) and R(π(<i>x</i>,<i>s</i>),<i>s</i>+1),
+which we verified for <i>p</i> = 2 to 1,024. Numbering blocks in depth-first order of this tree (for
+<i>p</i> = 8: 0, 3, 4, 7, 1, 6, 2, 5) makes every set one contiguous slice. Messages are then sent directly
+from the user buffer and the allgather receives in place. With 16 ranks split 8 + 8, this made Swing
+1.2–2.2× faster at every size, cut its gap to ring at 2–16 MiB from 3.1× to 1.6×, and brought it
+within 4% of ring at 64 MiB (Fig. 3c).</p>
+<p><b class="run">Hierarchical Swing.</b> With 8 + 8 ranks the model predicts that Rabenseifner (2<i>n</i>)
+beats flat Swing (4.5<i>n</i>), and it was up to 1.27× faster. Our hierarchical version runs a copy-free
+Swing reduce-scatter among the <i>k</i> ranks of each socket, exchanges each rank's 1/<i>k</i> share with
+its twin on the other socket, then runs a Swing allgather within the socket, so only the minimum
+2<i>n</i> bytes cross. Sockets are detected from each rank's core, and a ring is used within a socket when
+<i>k</i> is not a power of two. With 16 ranks it was up to 1.28× faster than flat Swing and tied
+Rabenseifner, which also sends 2<i>n</i> (144 vs. 146 µs at 256 KiB). With 20 ranks (10 + 10) it was the
+fastest of all seven algorithms from 16 to 128 KiB, up to 1.34× faster than <code>MPI_Allreduce</code>
+and 1.5–2.7× faster than flat Swing, which must fold away 4 ranks. Above 2 MiB it was about 5% slower than
+flat Swing, as memory bandwidth dominates (Fig. 3d).</p>
+
+<h2>VI. Challenges and Limitations</h2>
+<p>Intel MPI silently ignored our Open MPI-style binding flags, so we re-ran every key experiment with
+Intel's settings and checked placement. The cluster was reachable only from campus, so each run was one
+script. We used one node and one run per configuration, so differences of a few percent may be noise.</p>
+
+<h2>VII. Conclusion</h2>
+<p>Our model reproduced Swing's advantage on tori. On a two-socket server flat Swing sends more data across
+sockets; the copy-free layout and the hierarchical scheme remove both costs. Next: hierarchical Swing across
+InfiniBand nodes. Code and data: <a href="https://github.com/RohitAntony1304/swing-allreduce"
+style="color:inherit;text-decoration:none">github.com/RohitAntony1304/swing-allreduce</a>.</p>
+
+<h2>References</h2>
+<div class="refs">
+<p>[1] D. De Sensi, T. Bonato, D. Saam, and T. Hoefler, “Swing: Short-cutting rings for higher bandwidth
+allreduce,” in <i>Proc. USENIX NSDI</i>, 2024. arXiv:2401.09356.</p>
+<p>[2] R. Rabenseifner, “Optimization of collective reduction operations,” in <i>Proc. ICCS</i>, LNCS 3036,
+2004, pp. 1–9.</p>
+<p>[3] R. Thakur, R. Rabenseifner, and W. Gropp, “Optimization of collective communication operations in
+MPICH,” <i>Int. J. High Perform. Comput. Appl.</i>, vol. 19, no. 1, pp. 49–66, 2005.</p>
+<p>[4] HLC-Lab, “swing-allreduce-sim.” https://github.com/HLC-Lab/swing-allreduce-sim.</p>
+</div>
+
+</div>
+
+
+
+</body>
+</html>

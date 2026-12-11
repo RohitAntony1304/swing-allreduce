@@ -1,0 +1,133 @@
+[0] MPI startup(): Multi-threaded optimized library
+[0] MPI startup(): shm data transfer mode
+[1] MPI startup(): shm data transfer mode
+[2] MPI startup(): shm data transfer mode
+[3] MPI startup(): shm data transfer mode
+[4] MPI startup(): shm data transfer mode
+[5] MPI startup(): shm data transfer mode
+[6] MPI startup(): shm data transfer mode
+[7] MPI startup(): shm data transfer mode
+[8] MPI startup(): shm data transfer mode
+[9] MPI startup(): shm data transfer mode
+[10] MPI startup(): shm data transfer mode
+[11] MPI startup(): shm data transfer mode
+[12] MPI startup(): shm data transfer mode
+[13] MPI startup(): shm data transfer mode
+[14] MPI startup(): shm data transfer mode
+[15] MPI startup(): shm data transfer mode
+[16] MPI startup(): shm data transfer mode
+[17] MPI startup(): shm data transfer mode
+[18] MPI startup(): shm data transfer mode
+[19] MPI startup(): shm data transfer mode
+[0] MPI startup(): Rank    Pid      Node name     Pin cpu
+[0] MPI startup(): 0       117532   master.local  0
+[0] MPI startup(): 1       117533   master.local  1
+[0] MPI startup(): 2       117534   master.local  2
+[0] MPI startup(): 3       117535   master.local  3
+[0] MPI startup(): 4       117536   master.local  4
+[0] MPI startup(): 5       117537   master.local  5
+[0] MPI startup(): 6       117538   master.local  6
+[0] MPI startup(): 7       117539   master.local  7
+[0] MPI startup(): 8       117540   master.local  8
+[0] MPI startup(): 9       117541   master.local  9
+[0] MPI startup(): 10      117542   master.local  10
+[0] MPI startup(): 11      117543   master.local  11
+[0] MPI startup(): 12      117544   master.local  12
+[0] MPI startup(): 13      117545   master.local  13
+[0] MPI startup(): 14      117546   master.local  14
+[0] MPI startup(): 15      117547   master.local  15
+[0] MPI startup(): 16      117548   master.local  16
+[0] MPI startup(): 17      117549   master.local  17
+[0] MPI startup(): 18      117550   master.local  18
+[0] MPI startup(): 19      117551   master.local  19
+ring       p=20   n=1       ok
+ring       p=20   n=3       ok
+ring       p=20   n=19      ok
+ring       p=20   n=20      ok
+ring       p=20   n=21      ok
+ring       p=20   n=143     ok
+ring       p=20   n=1000    ok
+ring       p=20   n=4097    ok
+ring       p=20   n=100003  ok
+rd_lat     p=20   n=1       ok
+rd_lat     p=20   n=3       ok
+rd_lat     p=20   n=19      ok
+rd_lat     p=20   n=20      ok
+rd_lat     p=20   n=21      ok
+rd_lat     p=20   n=143     ok
+rd_lat     p=20   n=1000    ok
+rd_lat     p=20   n=4097    ok
+rd_lat     p=20   n=100003  ok
+rd_bw      p=20   n=1       ok
+rd_bw      p=20   n=3       ok
+rd_bw      p=20   n=19      ok
+rd_bw      p=20   n=20      ok
+rd_bw      p=20   n=21      ok
+rd_bw      p=20   n=143     ok
+rd_bw      p=20   n=1000    ok
+rd_bw      p=20   n=4097    ok
+rd_bw      p=20   n=100003  ok
+swing_lat  p=20   n=1       ok
+swing_lat  p=20   n=3       ok
+swing_lat  p=20   n=19      ok
+swing_lat  p=20   n=20      ok
+swing_lat  p=20   n=21      ok
+swing_lat  p=20   n=143     ok
+swing_lat  p=20   n=1000    ok
+swing_lat  p=20   n=4097    ok
+swing_lat  p=20   n=100003  ok
+swing_bw   p=20   n=1       ok
+swing_bw   p=20   n=3       ok
+swing_bw   p=20   n=19      ok
+swing_bw   p=20   n=20      ok
+swing_bw   p=20   n=21      ok
+swing_bw   p=20   n=143     ok
+swing_bw   p=20   n=1000    ok
+swing_bw   p=20   n=4097    ok
+swing_bw   p=20   n=100003  ok
+swing_bw2  p=20   n=1       ok
+swing_bw2  p=20   n=3       ok
+swing_bw2  p=20   n=19      ok
+swing_bw2  p=20   n=20      ok
+swing_bw2  p=20   n=21      ok
+swing_bw2  p=20   n=143     ok
+swing_bw2  p=20   n=1000    ok
+swing_bw2  p=20   n=4097    ok
+swing_bw2  p=20   n=100003  ok
+swing_hier: p=20, ranks per socket 10..10, sockets=2 -> hierarchical (ring inside socket)
+swing_hier p=20   n=1       ok
+swing_hier: p=20, ranks per socket 10..10, sockets=2 -> hierarchical (ring inside socket)
+swing_hier p=20   n=3       ok
+swing_hier: p=20, ranks per socket 10..10, sockets=2 -> hierarchical (ring inside socket)
+swing_hier p=20   n=19      ok
+swing_hier: p=20, ranks per socket 10..10, sockets=2 -> hierarchical (ring inside socket)
+swing_hier p=20   n=20      ok
+swing_hier: p=20, ranks per socket 10..10, sockets=2 -> hierarchical (ring inside socket)
+swing_hier p=20   n=21      ok
+swing_hier: p=20, ranks per socket 10..10, sockets=2 -> hierarchical (ring inside socket)
+swing_hier p=20   n=143     ok
+swing_hier: p=20, ranks per socket 10..10, sockets=2 -> hierarchical (ring inside socket)
+swing_hier p=20   n=1000    ok
+swing_hier: p=20, ranks per socket 10..10, sockets=2 -> hierarchical (ring inside socket)
+swing_hier p=20   n=4097    ok
+swing_hier: p=20, ranks per socket 10..10, sockets=2 -> hierarchical (ring inside socket)
+swing_hier p=20   n=100003  ok
+rd_bwc     p=20   n=1       ok
+rd_bwc     p=20   n=3       ok
+rd_bwc     p=20   n=19      ok
+rd_bwc     p=20   n=20      ok
+rd_bwc     p=20   n=21      ok
+rd_bwc     p=20   n=143     ok
+rd_bwc     p=20   n=1000    ok
+rd_bwc     p=20   n=4097    ok
+rd_bwc     p=20   n=100003  ok
+swing_bwc  p=20   n=1       ok
+swing_bwc  p=20   n=3       ok
+swing_bwc  p=20   n=19      ok
+swing_bwc  p=20   n=20      ok
+swing_bwc  p=20   n=21      ok
+swing_bwc  p=20   n=143     ok
+swing_bwc  p=20   n=1000    ok
+swing_bwc  p=20   n=4097    ok
+swing_bwc  p=20   n=100003  ok
+ALL PASSED: 0 failure(s)

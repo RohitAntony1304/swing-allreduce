@@ -1,0 +1,14 @@
+mpicc -O3 -Wall -Wextra -std=c99 -o bench src/bench.c src/allreduce_algos.c
+[18:57:49] np=8 on cpus 0-3,10-13: correctness test + pinning report
+ALL PASSED: 0 failure(s)
+swing_hier: p=8, ranks per socket 4..4, sockets=2 -> hierarchical (Swing inside socket)
+[18:57:49] np=8 benchmark
+[18:58:17] np=16 on cpus 0-7,10-17: correctness test + pinning report
+ALL PASSED: 0 failure(s)
+swing_hier: p=16, ranks per socket 8..8, sockets=2 -> hierarchical (Swing inside socket)
+[18:58:17] np=16 benchmark
+[18:59:01] np=20 on cpus 0-19: correctness test + pinning report
+ALL PASSED: 0 failure(s)
+swing_hier: p=20, ranks per socket 10..10, sockets=2 -> hierarchical (ring inside socket)
+[18:59:01] np=20 benchmark
+[18:59:57] extension done

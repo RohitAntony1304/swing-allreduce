@@ -1,0 +1,109 @@
+[0] MPI startup(): Multi-threaded optimized library
+[5] MPI startup(): shm data transfer mode
+[7] MPI startup(): shm data transfer mode
+[4] MPI startup(): shm data transfer mode
+[6] MPI startup(): shm data transfer mode
+[0] MPI startup(): shm data transfer mode
+[3] MPI startup(): shm data transfer mode
+[1] MPI startup(): shm data transfer mode
+[2] MPI startup(): shm data transfer mode
+[0] MPI startup(): Rank    Pid      Node name     Pin cpu
+[0] MPI startup(): 0       117138   master.local  0
+[0] MPI startup(): 1       117139   master.local  1
+[0] MPI startup(): 2       117140   master.local  2
+[0] MPI startup(): 3       117141   master.local  3
+[0] MPI startup(): 4       117142   master.local  10
+[0] MPI startup(): 5       117143   master.local  11
+[0] MPI startup(): 6       117144   master.local  12
+[0] MPI startup(): 7       117145   master.local  13
+ring       p=8    n=1       ok
+ring       p=8    n=3       ok
+ring       p=8    n=7       ok
+ring       p=8    n=8       ok
+ring       p=8    n=9       ok
+ring       p=8    n=59      ok
+ring       p=8    n=1000    ok
+ring       p=8    n=4097    ok
+ring       p=8    n=100003  ok
+rd_lat     p=8    n=1       ok
+rd_lat     p=8    n=3       ok
+rd_lat     p=8    n=7       ok
+rd_lat     p=8    n=8       ok
+rd_lat     p=8    n=9       ok
+rd_lat     p=8    n=59      ok
+rd_lat     p=8    n=1000    ok
+rd_lat     p=8    n=4097    ok
+rd_lat     p=8    n=100003  ok
+rd_bw      p=8    n=1       ok
+rd_bw      p=8    n=3       ok
+rd_bw      p=8    n=7       ok
+rd_bw      p=8    n=8       ok
+rd_bw      p=8    n=9       ok
+rd_bw      p=8    n=59      ok
+rd_bw      p=8    n=1000    ok
+rd_bw      p=8    n=4097    ok
+rd_bw      p=8    n=100003  ok
+swing_lat  p=8    n=1       ok
+swing_lat  p=8    n=3       ok
+swing_lat  p=8    n=7       ok
+swing_lat  p=8    n=8       ok
+swing_lat  p=8    n=9       ok
+swing_lat  p=8    n=59      ok
+swing_lat  p=8    n=1000    ok
+swing_lat  p=8    n=4097    ok
+swing_lat  p=8    n=100003  ok
+swing_bw   p=8    n=1       ok
+swing_bw   p=8    n=3       ok
+swing_bw   p=8    n=7       ok
+swing_bw   p=8    n=8       ok
+swing_bw   p=8    n=9       ok
+swing_bw   p=8    n=59      ok
+swing_bw   p=8    n=1000    ok
+swing_bw   p=8    n=4097    ok
+swing_bw   p=8    n=100003  ok
+swing_bw2  p=8    n=1       ok
+swing_bw2  p=8    n=3       ok
+swing_bw2  p=8    n=7       ok
+swing_bw2  p=8    n=8       ok
+swing_bw2  p=8    n=9       ok
+swing_bw2  p=8    n=59      ok
+swing_bw2  p=8    n=1000    ok
+swing_bw2  p=8    n=4097    ok
+swing_bw2  p=8    n=100003  ok
+swing_hier: p=8, ranks per socket 4..4, sockets=2 -> hierarchical (Swing inside socket)
+swing_hier p=8    n=1       ok
+swing_hier: p=8, ranks per socket 4..4, sockets=2 -> hierarchical (Swing inside socket)
+swing_hier p=8    n=3       ok
+swing_hier: p=8, ranks per socket 4..4, sockets=2 -> hierarchical (Swing inside socket)
+swing_hier p=8    n=7       ok
+swing_hier: p=8, ranks per socket 4..4, sockets=2 -> hierarchical (Swing inside socket)
+swing_hier p=8    n=8       ok
+swing_hier: p=8, ranks per socket 4..4, sockets=2 -> hierarchical (Swing inside socket)
+swing_hier p=8    n=9       ok
+swing_hier: p=8, ranks per socket 4..4, sockets=2 -> hierarchical (Swing inside socket)
+swing_hier p=8    n=59      ok
+swing_hier: p=8, ranks per socket 4..4, sockets=2 -> hierarchical (Swing inside socket)
+swing_hier p=8    n=1000    ok
+swing_hier: p=8, ranks per socket 4..4, sockets=2 -> hierarchical (Swing inside socket)
+swing_hier p=8    n=4097    ok
+swing_hier: p=8, ranks per socket 4..4, sockets=2 -> hierarchical (Swing inside socket)
+swing_hier p=8    n=100003  ok
+rd_bwc     p=8    n=1       ok
+rd_bwc     p=8    n=3       ok
+rd_bwc     p=8    n=7       ok
+rd_bwc     p=8    n=8       ok
+rd_bwc     p=8    n=9       ok
+rd_bwc     p=8    n=59      ok
+rd_bwc     p=8    n=1000    ok
+rd_bwc     p=8    n=4097    ok
+rd_bwc     p=8    n=100003  ok
+swing_bwc  p=8    n=1       ok
+swing_bwc  p=8    n=3       ok
+swing_bwc  p=8    n=7       ok
+swing_bwc  p=8    n=8       ok
+swing_bwc  p=8    n=9       ok
+swing_bwc  p=8    n=59      ok
+swing_bwc  p=8    n=1000    ok
+swing_bwc  p=8    n=4097    ok
+swing_bwc  p=8    n=100003  ok
+ALL PASSED: 0 failure(s)
